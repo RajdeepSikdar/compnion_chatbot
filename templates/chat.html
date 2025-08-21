@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mindful Companion - Mental Health Chatbot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            color: #333;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            width: 100%;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.2);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+        
+        h1 {
+            color: #5a67d8;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .tagline {
+            color: #718096;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+        
+        .mood-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .mood-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            background: #e9d8fd;
+            color: #6b46c1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .mood-btn:hover {
+            background: #d6bcfa;
+            transform: translateY(-2px);
+        }
+        
+        #chat-container {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        #chat-box {
+            height: 400px;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="rgba(255,255,255,0.5)"/><path d="M0 0L100 100" stroke="rgba(229, 231, 235, 0.5)" stroke-width="1"/><path d="M100 0L0 100" stroke="rgba(229, 231, 235, 0.5)" stroke-width="1"/></svg>');
+        }
+        
+        .user, .bot {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            line-height: 1.5;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .user {
+            background: #ebf8ff;
+            color: #2b6cb0;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .bot {
+            background: #f0fff4;
+            color: #2f855a;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .typing-indicator {
+            display: none;
+            background: #f0fff4;
+            padding: 12px 18px;
+            border-radius: 18px;
+            align-self: flex-start;
+            margin-bottom: 10px;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .typing-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #68d391;
+            margin-right: 5px;
+            animation: typingAnimation 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        
+        #chat-form {
+            width: 100%;
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        #message {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        #message:focus {
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        #chat-form button {
+            width: 60px;
+            height: 60px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        #chat-form button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        footer {
+            text-align: center;
+            color: white;
+            padding: 15px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        /* Markdown styling */
+        #chat-box strong {
+            color: inherit;
+        }
+        
+        #chat-box a {
+            color: #4299e1;
+            text-decoration: none;
+        }
+        
+        #chat-box a:hover {
+            text-decoration: underline;
+        }
+        
+        #chat-box ul, #chat-box ol {
+            margin-left: 20px;
+            padding-left: 5px;
+        }
+        
+        #chat-box code {
+            background-color: rgba(0, 0, 0, 0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes typingAnimation {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-5px); }
+        }
+        
+        /* Responsive design */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .user, .bot {
+                max-width: 90%;
+            }
+            
+            #chat-form {
+                flex-direction: column;
+            }
+            
+            #chat-form button {
+                width: 100%;
+                border-radius: 50px;
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-heart"></i> Mindful Companion</h1>
+            <p class="tagline">Your empathetic mental health support chatbot</p>
+            <div class="mood-selector">
+                <button class="mood-btn" data-mood="anxious"><i class="fas fa-heartbeat"></i> Anxious</button>
+                <button class="mood-btn" data-mood="sad"><i class="fas fa-sad-tear"></i> Sad</button>
+                <button class="mood-btn" data-mood="stressed"><i class="fas fa-wind"></i> Stressed</button>
+                <button class="mood-btn" data-mood="lonely"><i class="fas fa-user"></i> Lonely</button>
+                <button class="mood-btn" data-mood="overwhelmed"><i class="fas fa-weight"></i> Overwhelmed</button>
+            </div>
+        </header>
+        
+        <div id="chat-container">
+            <div id="chat-box">
+                <div class="bot">
+                    <strong>Mindful Companion:</strong> Hello there! I'm your Mindful Companion. 😊 How are you feeling today?
+                </div>
+                <div class="typing-indicator">
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                </div>
+            </div>
+        </div>
+        
+        <form id="chat-form">
+            <input type="text" id="message" name="message" placeholder="Share how you're feeling..." required>
+            <button type="submit"><i class="fas fa-paper-plane"></i></button>
+        </form>
+    </div>
+    
+    <footer>
+        Created for Mental Health Companion Chatbot © 2023
+    </footer>
+
+    <script>
+        const chatForm = document.getElementById("chat-form");
+        const messageInput = document.getElementById("message");
+        const chatBox = document.getElementById("chat-box");
+        const typingIndicator = document.querySelector(".typing-indicator");
+        const moodButtons = document.querySelectorAll(".mood-btn");
+        
+        // Initial bot message with a slight delay for natural feel
+        setTimeout(() => {
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }, 500);
+        
+        // Mood buttons functionality
+        moodButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                const mood = button.getAttribute("data-mood");
+                let message = "";
+                
+                switch(mood) {
+                    case "anxious":
+                        message = "I'm feeling really anxious today.";
+                        break;
+                    case "sad":
+                        message = "I'm feeling sad and could use some support.";
+                        break;
+                    case "stressed":
+                        message = "I'm feeling stressed and overwhelmed.";
+                        break;
+                    case "lonely":
+                        message = "I'm feeling lonely and isolated.";
+                        break;
+                    case "overwhelmed":
+                        message = "I'm feeling completely overwhelmed.";
+                        break;
+                }
+                
+                messageInput.value = message;
+            });
+        });
+        
+        // Chat form submission
+        chatForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const message = messageInput.value;
+            
+            if (!message.trim()) return;
+            
+            // Add user message to chat
+            chatBox.innerHTML += `<div class="user"><strong>You:</strong> ${message}</div>`;
+            messageInput.value = "";
+            chatBox.scrollTop = chatBox.scrollHeight;
+            
+            // Show typing indicator
+            typingIndicator.style.display = "block";
+            chatBox.scrollTop = chatBox.scrollHeight;
+            
+            try {
+                // Send message to backend API
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({
+                        'message': message
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Hide typing indicator
+                typingIndicator.style.display = "none";
+                
+                // Add bot response to chat
+                if (data.reply) {
+                    chatBox.innerHTML += `<div class="bot"><strong>Mindful Companion:</strong> ${marked.parse(data.reply)}</div>`;
+                } else {
+                    chatBox.innerHTML += `<div class="bot error"><strong>Mindful Companion:</strong> Sorry, I didn't get a response. Please try again.</div>`;
+                }
+                
+                chatBox.scrollTop = chatBox.scrollHeight;
+                
+            } catch (error) {
+                // Hide typing indicator
+                typingIndicator.style.display = "none";
+                
+                // Fallback responses if API fails
+                let fallbackReply = "";
+                
+                if (message.toLowerCase().includes("anxious") || message.toLowerCase().includes("anxiety")) {
+                    fallbackReply = "I understand that anxiety can be really challenging. Have you tried any **breathing exercises**? Let's try one together: \n\n1. Inhale slowly for 4 counts\n2. Hold your breath for 4 counts\n3. Exhale slowly for 6 counts\n4. Repeat 3-4 times\n\nThis can help calm your nervous system. 💆‍♂️";
+                } else if (message.toLowerCase().includes("sad") || message.toLowerCase().includes("depress")) {
+                    fallbackReply = "I'm sorry you're feeling sad. It's okay to feel this way. Remember that emotions are temporary, and it's brave of you to acknowledge how you feel. \n\nWould you like to talk about what's making you feel this way? Sometimes sharing can lighten the burden. 🤗";
+                } else if (message.toLowerCase().includes("stress") || message.toLowerCase().includes("overwhelm")) {
+                    fallbackReply = "When we're stressed, it can feel like everything is too much. Let's break things down:\n\n- What's one small thing you can do right now to help yourself?\n- Can you prioritize what absolutely needs to be done today?\n- Remember to take breaks and be kind to yourself. 🌿";
+                } else if (message.toLowerCase().includes("lonely") || message.toLowerCase().includes("alone")) {
+                    fallbackReply = "Feeling lonely is a common human experience, even when surrounded by people. You've taken a good step by reaching out. \n\nWould you consider joining a community group or online forum related to your interests? Sometimes connecting with like-minded people can help. 🌟";
+                } else {
+                    fallbackReply = "Thank you for sharing that with me. It takes courage to express your feelings. Remember that it's okay to not be okay sometimes. Would you like to talk more about what you're experiencing? I'm here to listen. 🌈";
+                }
+                
+                chatBox.innerHTML += `<div class="bot"><strong>Mindful Companion:</strong> ${marked.parse(fallbackReply)}</div>`;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        });
+        
+        // Auto-focus input field
+        messageInput.focus();
+    </script>
+</body>
+</html>
